@@ -1,0 +1,86 @@
+import random
+
+# Mock database of responses based on category and user type
+RESPONSES = {
+    "student": {
+        "savings": "As a student, it’s ideal to save at least 10% of any income or allowance you receive. Consider using a student savings account.",
+        "taxes": "Students often qualify for education-related tax credits like the American Opportunity Credit. Be sure to keep your tuition receipts!",
+        "investments": "You can start small with ETFs or Robo-advisors that don’t require a big upfront investment. Learn before you leap!"
+    },
+    "professional": {
+        "savings": "A good goal is to save 20% of your monthly income. High-yield savings accounts or CDs might suit your needs.",
+        "taxes": "Maximize deductions by contributing to retirement accounts like 401(k)s or IRAs. Keep track of deductible expenses.",
+        "investments": "Consider diversifying across index funds, retirement accounts, and real estate. Understand your risk tolerance."
+    }
+}
+
+def get_user_type():
+    user_type = ""
+    while user_type.lower() not in ["student", "professional"]:
+        user_type = input("Are you a student or a professional? ").strip().lower()
+    return user_type
+
+def detect_intent(user_input):
+    keywords = {
+        "savings": ["save", "savings", "bank"],
+        "taxes": ["tax", "IRS", "deduction", "refund"],
+        "investments": ["invest", "stocks", "mutual", "ETFs"]
+    }
+    for category, words in keywords.items():
+        if any(word in user_input.lower() for word in words):
+            return category
+    return "unknown"
+
+def generate_budget_summary():
+    income = float(input("Enter your monthly income: $"))
+    expenses = float(input("Enter your monthly expenses: $"))
+    savings = income - expenses
+    status = "surplus" if savings > 0 else "deficit"
+    
+    summary = (
+        f"\n📊 Budget Summary:\n"
+        f"  - Income: ${income:.2f}\n"
+        f"  - Expenses: ${expenses:.2f}\n"
+        f"  - Net Savings: ${savings:.2f} ({status})\n"
+    )
+    return summary
+
+def suggest_spending_insights(user_type):
+    tips = {
+        "student": [
+            "Track your spending using free apps like Mint or YNAB.",
+            "Cook at home to save more.",
+            "Use student discounts wherever possible."
+        ],
+        "professional": [
+            "Automate savings by setting up recurring transfers.",
+            "Review your subscriptions monthly.",
+            "Use a budgeting tool to allocate discretionary income."
+        ]
+    }
+    return f"💡 Tip: {random.choice(tips[user_type])}"
+
+def chat():
+    print("🤖 Welcome to the IBM Personal Finance Chatbot!")
+    user_type = get_user_type()
+
+    while True:
+        user_input = input("\nAsk me about savings, taxes, investments, or type 'budget' or 'exit': ").strip()
+        
+        if user_input.lower() == "exit":
+            print("👋 Goodbye! Stay financially smart!")
+            break
+        elif user_input.lower() == "budget":
+            print(generate_budget_summary())
+            print(suggest_spending_insights(user_type))
+            continue
+
+        intent = detect_intent(user_input)
+        if intent in RESPONSES[user_type]:
+            print(f"\n{RESPONSES[user_type][intent]}")
+            print(suggest_spending_insights(user_type))
+        else:
+            print("🤔 I'm not sure about that. Try asking about savings, taxes, or investments.")
+
+if __name__ == "__main__":
+    chat()
